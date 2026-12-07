@@ -46,13 +46,42 @@ public class EDTreeGraph<E extends Comparable<E>, W> implements EDGraph<E, W> {
     @Override
     public boolean insertEdge(E source, E target, W weight) {
         //TODO EJERCICIO 1
-        throw new UnsupportedOperationException("Ejercicio 1 (insertEdge) sin implementar");
+        if (source == null || target == null) {
+            return false;
+        }
+        if (!containsNode(source)) {
+            insertNode(source);
+        }
+        if (!containsNode(target)) {
+            insertNode(target);
+        }
+        Edge<E, W> edge = new Edge<>(target, weight);
+
+        if (nodes.get(source).contains(edge)) {
+            return false;
+        }
+        nodes.get(source).add(edge);
+
+        if (!isdirected && !source.equals(target)) {
+            Edge<E, W> redge = new Edge<>(source, weight);
+            nodes.get(target).add(redge);
+        }
+        return true;
     }
 
     @Override
     public W getEdgeWeight(E source, E target) {
         // TODO EJERCICIO 2
-        throw new UnsupportedOperationException("Ejercicio 2 (getEdgeWeight) sin implementar");
+        if (source == null || target == null || !nodes.containsKey(source)){
+            return null;
+        }
+
+        for (Edge<E, W> edge: nodes.get(source)){
+            if (edge.getTarget().equals(target)){
+                return edge.getWeight();
+            }
+        }
+        return null;
     }
 
     @Override

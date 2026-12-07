@@ -102,23 +102,123 @@ public class Metro {
 
 	public Set<String> getLineasEstacion(String estacion) {
 		// TO DO EJERCICIO 3
-		throw new UnsupportedOperationException("Ejercicio 3 (getLineasEstacion) sin implementar");
+		if (estacion == null) {
+			return null;
+		}
+		String nombre = estacion.toLowerCase();
+		if (!grafoMetro.containsNode(nombre)) {
+			return null;
+		}
+		Set<String> lineas = new TreeSet<>();
+		for (Edge<String, String> arco : grafoMetro.getAdjacentArcs(nombre)) {
+			lineas.add(arco.getWeight());
+		}
+		return lineas;
 	}
 
 	public List<String> getRecorridoLinea(String idlinea, char dir) {
 		// TO DO EJERCICIO 4
-		throw new UnsupportedOperationException("Ejercicio 4 (getRecorridoLinea) sin implementar");
+		if (idlinea == null || !lineasMetro.containsKey(idlinea)) {
+			return null;
+		}
+
+		List<String> paradas = new ArrayList<>(lineasMetro.get(idlinea).stops);
+		if (dir == 'f') {
+			return paradas;
+		}
+
+		List<String> recorrido = new ArrayList<>();
+		for (int i = paradas.size() - 1; i >= 0; i--) {
+			recorrido.add(paradas.get(i));
+		}
+		return recorrido;
 	}
 
 	public String mismaLinea(String origen, String destino) {
 		// TO DO EJERCICIO 5
-		throw new UnsupportedOperationException("Ejercicio 5 (mismaLinea) sin implementar");
+		Set<String> lineasOrigen = getLineasEstacion(origen);
+		Set<String> lineasDestino = getLineasEstacion(destino);
+		if (lineasOrigen == null || lineasDestino == null) {
+			return null;
+		}
+
+		for (String linea : lineasOrigen) {
+			if (lineasDestino.contains(linea)) {
+				return linea;
+			}
+		}
+		return null;
 	}
 
 
 	public List<Edge<String, String>> ruta(String origen, String destino) {
 		// TO DO EJERCICIO 6
-		throw new UnsupportedOperationException("Ejercicio 6 (ruta) sin implementar");
+		if (origen == null || destino == null) {
+			return null;
+		}
+		String orig = origen.toLowerCase();
+		String dest = destino.toLowerCase();
+		if (!grafoMetro.containsNode(orig) || !grafoMetro.containsNode(dest)) {
+			return null;
+		}
+
+		String lineaComun = mismaLinea(orig, dest);
+		if (lineaComun != null) {
+			List<Edge<String, String>> res = new ArrayList<>();
+			List<String> stops = lineasMetro.get(lineaComun).stops;
+			int posOrigen = stops.indexOf(orig);
+			int posDest = stops.indexOf(dest);
+			int paso;
+
+			if (posOrigen<= posDest){
+				paso=1;
+			} else {
+				paso=-1;
+			}
+			
+			for (int i = posOrigen; i != posDest; i += paso) {
+				res.add(new Edge<>(stops.get(i), lineaComun));
+			}
+			res.add(new Edge<>(stops.get(posDest), lineaComun));
+			return res;
+		}
+
+		Queue<String> cola = new LinkedList<>();
+		Map<String, Edge<String, String>> padre = new HashMap<>();
+		cola.add(orig);
+		padre.put(orig, null);
+		boolean encontrado = false;
+
+		while (!cola.isEmpty() && !encontrado) {
+			String actual = cola.poll();
+			if (!actual.equals(dest)) {
+				for (Edge<String, String> arco : grafoMetro.getAdjacentArcs(actual)) {
+					String vecino = arco.getTarget();
+					if (!padre.containsKey(vecino)) {
+						padre.put(vecino, new Edge<>(actual, arco.getWeight()));
+						cola.add(vecino);
+					}
+				}
+			} else {
+				encontrado = true;
+			}
+		}
+
+		if (!encontrado) {
+			return new ArrayList<>();
+		}
+
+		LinkedList<Edge<String, String>> ruta = new LinkedList<>();
+		String nodo = dest;
+		String lineaLlegada = padre.get(dest).getWeight();
+		ruta.addFirst(new Edge<>(dest, lineaLlegada));
+
+		while (!nodo.equals(orig)) {
+			Edge<String, String> previo = padre.get(nodo);
+			ruta.addFirst(new Edge<>(previo.getTarget(), previo.getWeight()));
+			nodo = previo.getTarget();
+		}
+		return ruta;
 	}
 
 
@@ -126,5 +226,4 @@ public class Metro {
 		//TO DO EJERCICIO 7
 		throw new UnsupportedOperationException("Ejercicio 7 (rutaAlternativa) sin implementar");
 	}
-
 }
